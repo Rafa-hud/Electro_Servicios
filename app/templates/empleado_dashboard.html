@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Panel de Empleado</h2>
+
+<h3>Solicitudes asignadas</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Cliente</th>
+            <th>Servicio</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in solicitudes %}
+        <tr>
+            <td>{{ s.cliente.username }}</td>
+            <td>{{ s.service.title }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('main.cambiar_estado', solicitud_id=s.id) }}">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="pendiente" {% if s.status=='pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="en_progreso" {% if s.status=='en_progreso' %}selected{% endif %}>En progreso</option>
+                        <option value="completado" {% if s.status=='completado' %}selected{% endif %}>Completado</option>
+                    </select>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

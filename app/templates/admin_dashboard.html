@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2>Panel de Administrador</h2>
+
+    <div class="row">
+        <div class="col-12">
+            <h3>Usuarios</h3>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if u.role == 'admin' %}bg-danger
+                                    {% elif u.role == 'empleado' %}bg-primary
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ u.role }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No hay usuarios registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <h3>Solicitudes</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Empleado asignado</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in solicitudes %}
+                        <tr>
+                            <td>{{ s.cliente.username }}</td>
+                            <td>{{ s.service.title }}</td>
+                            <td>
+                                {% if s.empleado %}
+                                    {{ s.empleado.username }}
+                                {% else %}
+                                    <span class="text-muted">- Sin asignar -</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if s.status == 'pendiente' %}bg-warning
+                                    {% elif s.status == 'en_progreso' %}bg-primary
+                                    {% elif s.status == 'completado' %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ s.status | replace('_', ' ') | title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+                                    {% if not s.empleado %}
+                                    <form method="POST" action="{{ url_for('main.asignar_empleado', solicitud_id=s.id) }}" class="mb-1">
+                                        <select name="empleado_id" class="form-select form-select-sm" required>
+                                            <option value="">Seleccionar empleado</option>
+                                            {% for u in usuarios if u.role == 'empleado' %}
+                                            <option value="{{ u.id }}">{{ u.username }}</option>
+                                            {% else %}
+                                            <option value="" disabled>No hay empleados disponibles</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-success btn-sm mt-1 w-100">
+                                            <i class="bi bi-person-check"></i> Asignar
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    <!-- Botón para enviar correo -->
+                                    <a href="{{ url_for('main.redactar_correo', solicitud_id=s.id) }}" 
+                                       class="btn btn-info btn-sm">
+                                       <i class="bi bi-envelope"></i> Mandar Correo
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No hay solicitudes registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos adicionales -->
+<style>
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+        padding: 0.35em 0.65em;
+    }
+    
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .form-select-sm {
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}

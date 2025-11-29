@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Redactar Correo</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Información de la solicitud -->
+                    <div class="alert alert-info">
+                        <h5>Información de la Solicitud</h5>
+                        <p><strong>Cliente:</strong> {{ cliente.username }}</p>
+                        <p><strong>Email:</strong> {{ cliente.email }}</p>
+                        <p><strong>Servicio:</strong> {{ solicitud.service.title }}</p>
+                        <p><strong>Estado:</strong> {{ solicitud.status }}</p>
+                    </div>
+
+                    <!-- Formulario de correo para EmailJS -->
+                    <form id="emailForm" enctype="multipart/form-data">
+                        <input type="hidden" name="solicitud_id" value="{{ solicitud.id }}">
+                        <input type="hidden" name="cliente_email" value="{{ cliente.email }}">
+                        <input type="hidden" name="cliente_nombre" value="{{ cliente.username }}">
+                        <input type="hidden" name="servicio_nombre" value="{{ solicitud.service.title }}">
+                        
+                        <div class="mb-3">
+                            <label for="asunto" class="form-label">Asunto:</label>
+                            <input type="text" class="form-control" id="asunto" name="asunto" 
+                                   value="Actualización de su solicitud: {{ solicitud.service.title }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="mensaje" class="form-label">Mensaje:</label>
+                            <textarea class="form-control" id="mensaje" name="mensaje" rows="10" required>
+Estimado/a {{ cliente.username }},
+
+Le escribimos en relación a su solicitud de "{{ solicitud.service.title }}".
+
+
+Saludos cordiales,
+El equipo de Electro Servicios
+                            </textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="btnEnviar">
+                                <i class="bi bi-send"></i> Enviar Correo
+                            </button>
+                            <a href="{{ url_for('main.admin_dashboard') }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- Alertas para mostrar resultados -->
+                    <div id="alertContainer" class="mt-3"></div>
+
+                    <!-- Información de configuración actual -->
+                    <div class="mt-3">
+                        <details>
+                            <summary class="text-muted small">Información de configuración actual</summary>
+                            <div class="small text-muted mt-2">
+                                <p><strong>Public Key:</strong> <code>eW5gbOgnj6bJpt9n1</code></p>
+                                <p><strong>Service ID:</strong> <code>service_n836ult</code></p>
+                                <p><strong>Template ID:</strong> <code>template_pw2n5js</code> ✅ <strong>ACTUALIZADO</strong></p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Incluir EmailJS SDK -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+<script>
+    // Configuración de EmailJS ACTUALIZADA
+    const EMAILJS_CONFIG = {
+        PUBLIC_KEY: 'L3JTFESE3og1vSDf1',      // Tu Public Key
+        SERVICE_ID: 'service_p92apmk',         // Tu Service ID
+        TEMPLATE_ID: 'template_ljipzqj'        // ✅ NUEVO Template ID
+    };
+
+    // Verificar configuración al cargar
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🔧 Configurando EmailJS...');
+        console.log('Public Key:', EMAILJS_CONFIG.PUBLIC_KEY);
+        console.log('Service ID:', EMAILJS_CONFIG.SERVICE_ID);
+        console.log('Template ID:', EMAILJS_CONFIG.TEMPLATE_ID);
+        
+        try {
+            emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+            console.log('✅ EmailJS inicializado correctamente');
+            
+            // Mostrar que el sistema está listo
+            showAlert('✅ Sistema de correos configurado correctamente', 'success');
+            
+        } catch (error) {
+            console.error('❌ Error inicializando EmailJS:', error);
+            showAlert('Error de configuración: ' + error.message, 'danger');
+        }
+    });
+
+    document.getElementById('emailForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const btnEnviar = document.getElementById('btnEnviar');
+        const alertContainer = document.getElementById('alertContainer');
+        
+        // Mostrar loading
+        btnEnviar.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Enviando...';
+        btnEnviar.disabled = true;
+        
+        // Limpiar alertas anteriores
+        alertContainer.innerHTML = '';
+        
+        // Obtener datos del formulario
+        const formData = new FormData(this);
+        
+        // Parámetros para el template
+        const templateParams = {
+            name: formData.get('cliente_nombre'),
+            message: formData.get('mensaje'),
+            to_email: formData.get('cliente_email'),
+            subject: formData.get('asunto'),
+            servicio: formData.get('servicio_nombre'),
+            date: new Date().toLocaleDateString('es-ES')
+        };
+        
+        console.log('📤 Enviando correo con:', templateParams);
+        
+        // Enviar correo con el NUEVO Template ID
+        emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, templateParams)
+        .then(function(response) {
+            console.log('✅ CORREO ENVIADO EXITOSAMENTE:', response);
+            showAlert('✓ Correo enviado exitosamente a ' + templateParams.to_email, 'success');
+            
+            // Redirigir después de 2 segundos
+            setTimeout(function() {
+                window.location.href = "{{ url_for('main.admin_dashboard') }}";
+            }, 2000);
+            
+        }, function(error) {
+            console.error('❌ ERROR AL ENVIAR CORREO:', error);
+            
+            let errorMessage = 'Error al enviar el correo';
+            
+            if (error.text) {
+                if (error.text.includes('Account not found')) {
+                    errorMessage = 'Error: Cuenta de EmailJS no encontrada. Verifica tu Public Key.';
+                } else if (error.text.includes('Public Key')) {
+                    errorMessage = 'Error: Public Key inválida. Verifica la configuración.';
+                } else if (error.text.includes('Template')) {
+                    errorMessage = 'Error: Template no encontrado. Verifica el Template ID.';
+                } else if (error.text.includes('Service')) {
+                    errorMessage = 'Error: Service no encontrado. Verifica el Service ID.';
+                } else {
+                    errorMessage = 'Error: ' + error.text;
+                }
+            }
+            
+            showAlert(errorMessage, 'danger');
+            
+            // Restaurar botón
+            btnEnviar.innerHTML = '<i class="bi bi-send"></i> Enviar Correo';
+            btnEnviar.disabled = false;
+        });
+    });
+    
+    function showAlert(message, type) {
+        const alertContainer = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} alert-dismissible fade show`;
+        alert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        alertContainer.appendChild(alert);
+        
+        // Auto-eliminar alertas de éxito después de 5 segundos
+        if (type === 'success') {
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    }
+</script>
+
+<style>
+    textarea {
+        resize: vertical;
+        min-height: 200px;
+    }
+    .spinner-border-sm {
+        width: 1rem;
+        height: 1rem;
+    }
+</style>
+{% endblock %}

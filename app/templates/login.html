@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <h2 class="mb-4">Iniciar Sesión</h2>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('main.login') }}">
+      <div class="mb-3">
+        <label for="email" class="form-label">Correo:</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Contraseña:</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+    </form>
+
+    <hr>
+    <p class="text-center">
+      ¿No tienes cuenta?
+      <a href="{{ url_for('main.register') }}" class="btn btn-outline-success btn-sm">Registrarme</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

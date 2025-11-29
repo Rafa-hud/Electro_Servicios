@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Panel de Cliente</h2>
+
+<h3>Servicios disponibles</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Servicio</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in servicios %}
+        <tr>
+            <td>{{ s.title }}</td>
+            <td>
+                <a href="{{ url_for('main.solicitar_servicio', service_id=s.id) }}" class="btn btn-primary btn-sm">Solicitar servicio</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Mis solicitudes</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Servicio</th>
+            <th>Estado</th>
+            <th>Empleado asignado</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in solicitudes %}
+        <tr>
+            <td>{{ s.service.title }}</td>
+            <td class="{% if s.status=='pendiente' %}bg-warning{% elif s.status=='en_progreso' %}bg-primary text-white{% else %}bg-success text-white{% endif %}">
+                {{ s.status }}
+            </td>
+            <td>{% if s.empleado %}{{ s.empleado.username }}{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
