@@ -1,47 +1,870 @@
 {% extends "base.html" %}
-
 {% block content %}
-<h2>Panel de Cliente</h2>
 
-<h3>Servicios disponibles</h3>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Servicio</th>
-            <th>Acción</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for s in servicios %}
-        <tr>
-            <td>{{ s.title }}</td>
-            <td>
-                <a href="{{ url_for('main.solicitar_servicio', service_id=s.id) }}" class="btn btn-primary btn-sm">Solicitar servicio</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<!-- Hero Section con enfoque en la Propuesta de Valor -->
+<div class="panel-header bg-primary-gradient py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-5 fw-bold text-white mb-3">Panel de Cliente - Electro Services</h1>
+                <p class="lead text-white mb-0">Solicita servicios eléctricos de forma <strong>eficaz, confiable y segura</strong> con técnicos certificados</p>
+                <div class="mt-3">
+                    <span class="badge bg-light text-primary me-2">Comodidad</span>
+                    <span class="badge bg-light text-primary me-2">Rapidez</span>
+                    <span class="badge bg-light text-primary">Confianza</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="user-info bg-white rounded-pill p-3 shadow d-inline-block">
+                    <i class="fas fa-user-circle fa-2x text-primary me-2"></i>
+                    <div>
+                        <span class="fw-bold d-block">{{ current_user.username }}</span>
+                        <small class="text-muted">
+                            {% if current_user.tipo == 'emprendedor' %}Emprendedor
+                            {% elif current_user.tipo == 'pequena_empresa' %}Pequeña Empresa
+                            {% elif current_user.tipo == 'mediana_empresa' %}Empresa Mediana
+                            {% elif current_user.tipo == 'independiente' %}Cliente Independiente
+                            {% else %}
+                            <span class="text-warning">
+                                <i class="fas fa-exclamation-circle me-1"></i>Selecciona tu segmento
+                            </span>
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-<h3>Mis solicitudes</h3>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Servicio</th>
-            <th>Estado</th>
-            <th>Empleado asignado</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for s in solicitudes %}
-        <tr>
-            <td>{{ s.service.title }}</td>
-            <td class="{% if s.status=='pendiente' %}bg-warning{% elif s.status=='en_progreso' %}bg-primary text-white{% else %}bg-success text-white{% endif %}">
-                {{ s.status }}
-            </td>
-            <td>{% if s.empleado %}{{ s.empleado.username }}{% else %}-{% endif %}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="container my-5">
+
+    <!-- Sección: Mi Perfil y Segmento -->
+    <section class="mb-5">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h3 class="fw-bold text-primary mb-3">
+                            <i class="fas fa-user-tag me-2"></i>Mi Perfil de Cliente
+                        </h3>
+                        <p class="text-muted mb-4">
+                            Ayúdanos a ofrecerte un mejor servicio seleccionando tu segmento. 
+                            Esto nos permite personalizar nuestras soluciones para ti.
+                        </p>
+                        
+                        <!-- Formulario para seleccionar segmento -->
+                        <div class="segment-selection">
+                            <h5 class="fw-bold mb-3">¿A qué segmento perteneces?</h5>
+                            
+                            {% if not current_user.tipo %}
+                            <div class="alert alert-warning mb-4">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Importante:</strong> Por favor selecciona tu segmento para una mejor experiencia
+                            </div>
+                            {% endif %}
+                            
+                            <form method="POST" action="{{ url_for('main.actualizar_segmento') }}" id="segmentForm">
+                                <div class="row">
+                                    <!-- Emprendedor -->
+                                    <div class="col-md-3 mb-3">
+                                        <input type="radio" class="btn-check" name="tipo" id="emprendedor" 
+                                               value="emprendedor" {% if current_user.tipo == 'emprendedor' %}checked{% endif %}>
+                                        <label class="btn btn-outline-success w-100 h-100 p-3 segment-option" for="emprendedor">
+                                            <div class="text-center">
+                                                <i class="fas fa-lightbulb fa-2x mb-2"></i>
+                                                <h6 class="fw-bold mb-1">Emprendedor</h6>
+                                                <small class="text-muted">Iniciando tu negocio</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    
+                                    <!-- Pequeña Empresa -->
+                                    <div class="col-md-3 mb-3">
+                                        <input type="radio" class="btn-check" name="tipo" id="pequena_empresa" 
+                                               value="pequena_empresa" {% if current_user.tipo == 'pequena_empresa' %}checked{% endif %}>
+                                        <label class="btn btn-outline-primary w-100 h-100 p-3 segment-option" for="pequena_empresa">
+                                            <div class="text-center">
+                                                <i class="fas fa-store fa-2x mb-2"></i>
+                                                <h6 class="fw-bold mb-1">Pequeña Empresa</h6>
+                                                <small class="text-muted">1-50 empleados</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    
+                                    <!-- Empresa Mediana -->
+                                    <div class="col-md-3 mb-3">
+                                        <input type="radio" class="btn-check" name="tipo" id="mediana_empresa" 
+                                               value="mediana_empresa" {% if current_user.tipo == 'mediana_empresa' %}checked{% endif %}>
+                                        <label class="btn btn-outline-info w-100 h-100 p-3 segment-option" for="mediana_empresa">
+                                            <div class="text-center">
+                                                <i class="fas fa-building fa-2x mb-2"></i>
+                                                <h6 class="fw-bold mb-1">Empresa Mediana</h6>
+                                                <small class="text-muted">51-250 empleados</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    
+                                    <!-- Cliente Independiente -->
+                                    <div class="col-md-3 mb-3">
+                                        <input type="radio" class="btn-check" name="tipo" id="independiente" 
+                                               value="independiente" {% if current_user.tipo == 'independiente' %}checked{% endif %}>
+                                        <label class="btn btn-outline-secondary w-100 h-100 p-3 segment-option" for="independiente">
+                                            <div class="text-center">
+                                                <i class="fas fa-user fa-2x mb-2"></i>
+                                                <h6 class="fw-bold mb-1">Independiente</h6>
+                                                <small class="text-muted">Particular o profesional</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Guardar Mi Segmento
+                                    </button>
+                                    <small class="text-muted ms-3">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Puedes cambiar tu segmento en cualquier momento
+                                    </small>
+                                </div>
+                            </form>
+                            
+                            <!-- Info sobre segmentos prioritarios -->
+                            <div class="mt-4 pt-3 border-top">
+                                <h6 class="fw-bold text-primary">
+                                    <i class="fas fa-bullseye me-2"></i>Nuestros Segmentos Prioritarios
+                                </h6>
+                                <div class="row mt-2">
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="priority-badge bg-success me-2">
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div>
+                                                <small class="fw-bold">Emprendedores</small><br>
+                                                <small class="text-muted">Foco en crecimiento inicial</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="priority-badge bg-primary me-2">
+                                                <i class="fas fa-star"></i>
+                                            </div>
+                                            <div>
+                                                <small class="fw-bold">Pequeñas Empresas</small><br>
+                                                <small class="text-muted">Soporte en expansión</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 text-center">
+                        <div class="segment-illustration">
+                            <div class="illustration-container mb-3">
+                                <i class="fas fa-users fa-4x text-primary mb-3"></i>
+                                <h5 class="fw-bold text-primary">Segmentación Personalizada</h5>
+                                <p class="text-muted small">
+                                    Ofrecemos soluciones específicas para cada tipo de cliente según el Canvas de nuestro modelo de negocio
+                                </p>
+                            </div>
+                            <div class="benefits-list">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <small>Servicios personalizados</small>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <small>Atención especializada</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <small>Soluciones a medida</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Nuestra Propuesta de Valor -->
+    <section class="mb-5">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="fw-bold text-primary mb-4">
+                    <i class="fas fa-star me-2"></i>¿Por qué elegirnos?
+                </h2>
+                <div class="value-proposition">
+                    <div class="d-flex mb-3">
+                        <div class="value-icon me-3">
+                            <i class="fas fa-bolt text-warning fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold">Solución Integral</h5>
+                            <p class="mb-0">Centralizamos todo en una plataforma digital organizada y accesible</p>
+                        </div>
+                    </div>
+                    <div class="d-flex mb-3">
+                        <div class="value-icon me-3">
+                            <i class="fas fa-shield-alt text-success fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold">Seguridad Garantizada</h5>
+                            <p class="mb-0">Técnicos certificados y seguimiento constante de cada servicio</p>
+                        </div>
+                    </div>
+                    <div class="d-flex mb-3">
+                        <div class="value-icon me-3">
+                            <i class="fas fa-clock text-primary fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold">Atención Rápida</h5>
+                            <p class="mb-0">Respuesta inmediata y gestión eficiente de tus solicitudes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold text-center mb-4">Métodos de Pago Aceptados</h4>
+                        <div class="row text-center">
+                            <div class="col-4 mb-3">
+                                <i class="fas fa-credit-card fa-3x text-primary mb-2"></i>
+                                <p class="mb-0">Tarjeta</p>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <i class="fas fa-university fa-3x text-success mb-2"></i>
+                                <p class="mb-0">Transferencia</p>
+                            </div>
+                            <div class="col-4 mb-3">
+                                <i class="fab fa-paypal fa-3x text-info mb-2"></i>
+                                <p class="mb-0">PayPal</p>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-money-bill-wave fa-3x text-warning mb-2"></i>
+                                <p class="mb-0">Efectivo</p>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-mobile-alt fa-3x text-danger mb-2"></i>
+                                <p class="mb-0">Mercado Pago</p>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-qrcode fa-3x text-secondary mb-2"></i>
+                                <p class="mb-0">Pago Móvil</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Servicios Disponibles -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Servicios Disponibles
+                </h2>
+                <p class="text-muted mb-0">Especialmente diseñados para nuestros segmentos prioritarios</p>
+            </div>
+            <div class="segment-badges">
+                <span class="badge bg-success me-1">Emprendedores</span>
+                <span class="badge bg-primary me-1">Pequeñas Empresas</span>
+                <span class="badge bg-info me-1">Empresas Medianas</span>
+                <span class="badge bg-secondary">Independientes</span>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for s in servicios %}
+            <div class="col-md-4 mb-4">
+                <div class="card service-card h-100 border-0 shadow-lg hover-lift">
+                    <div class="card-body p-4">
+                        <!-- Icono del servicio con gradiente -->
+                        <div class="service-icon mb-3 text-center">
+                            {% if "industrial" in s.title.lower() %}
+                            <div class="icon-wrapper bg-primary-gradient rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-industry fa-3x text-white"></i>
+                            </div>
+                            {% elif "residencial" in s.title.lower() %}
+                            <div class="icon-wrapper bg-success-gradient rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-home fa-3x text-white"></i>
+                            </div>
+                            {% elif "mantenimiento" in s.title.lower() %}
+                            <div class="icon-wrapper bg-warning-gradient rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-tools fa-3x text-white"></i>
+                            </div>
+                            {% elif "emergencia" in s.title.lower() %}
+                            <div class="icon-wrapper bg-danger-gradient rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-exclamation-triangle fa-3x text-white"></i>
+                            </div>
+                            {% else %}
+                            <div class="icon-wrapper bg-info-gradient rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-plug fa-3x text-white"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h4 class="card-title fw-bold text-center mb-3">{{ s.title }}</h4>
+                        
+                        <!-- Recomendación según segmento del usuario -->
+                        {% if current_user.tipo %}
+                            {% if current_user.tipo == 'emprendedor' and "residencial" in s.title.lower() %}
+                            <div class="alert alert-success py-2 px-3 mb-3">
+                                <i class="fas fa-lightbulb me-1"></i>
+                                <small><strong>Recomendado para ti:</strong> Ideal para emprendedores que trabajan desde casa</small>
+                            </div>
+                            {% elif current_user.tipo == 'pequena_empresa' and "mantenimiento" in s.title.lower() %}
+                            <div class="alert alert-primary py-2 px-3 mb-3">
+                                <i class="fas fa-store me-1"></i>
+                                <small><strong>Recomendado para ti:</strong> Esencial para el mantenimiento de pequeñas empresas</small>
+                            </div>
+                            {% elif current_user.tipo == 'mediana_empresa' and "industrial" in s.title.lower() %}
+                            <div class="alert alert-info py-2 px-3 mb-3">
+                                <i class="fas fa-building me-1"></i>
+                                <small><strong>Recomendado para ti:</strong> Perfecto para necesidades industriales de empresas medianas</small>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                        
+                        <!-- Descripción específica según segmento -->
+                        {% if "industrial" in s.title.lower() %}
+                        <p class="card-text text-muted text-center mb-4">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            Ideal para empresas medianas y fábricas
+                        </p>
+                        {% elif "residencial" in s.title.lower() %}
+                        <p class="card-text text-muted text-center mb-4">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            Perfecto para hogares y emprendedores
+                        </p>
+                        {% elif "mantenimiento" in s.title.lower() %}
+                        <p class="card-text text-muted text-center mb-4">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            Esencial para pequeñas empresas
+                        </p>
+                        {% elif "emergencia" in s.title.lower() %}
+                        <p class="card-text text-muted text-center mb-4">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            Atención 24/7 para todos los segmentos
+                        </p>
+                        {% else %}
+                        <p class="card-text text-muted text-center mb-4">
+                            <i class="fas fa-check-circle text-success me-1"></i>
+                            Servicio eléctrico profesional certificado
+                        </p>
+                        {% endif %}
+                        
+                        <!-- Precio estimado basado en canvas -->
+                        <div class="price-estimate text-center mb-4">
+                            {% if "industrial" in s.title.lower() %}
+                            <span class="text-primary fw-bold">$1,000 - $10,000</span>
+                            <small class="text-muted d-block">Inversión según proyecto</small>
+                            {% elif "emergencia" in s.title.lower() %}
+                            <span class="text-danger fw-bold">$500 - $1,500</span>
+                            <small class="text-muted d-block">Margen: 35% por urgencia</small>
+                            {% else %}
+                            <span class="text-success fw-bold">$250 - $1,000</span>
+                            <small class="text-muted d-block">Margen promedio: 20-35%</small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="text-center">
+                            <a href="{{ url_for('main.solicitar_servicio', service_id=s.id) }}" 
+                               class="btn btn-primary btn-lg px-4 py-2 rounded-pill shadow-sm">
+                                <i class="fas fa-calendar-plus me-2"></i>Solicitar Servicio
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center pb-4 pt-0">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>Tiempo estimado: 
+                            {% if "emergencia" in s.title.lower() %}2-24 horas
+                            {% else %}2-5 días hábiles{% endif %}
+                        </small>
+                        <br>
+                        <small class="text-muted">
+                            <i class="fas fa-hard-hat me-1"></i>Técnicos certificados disponibles
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Sección de Canales de Contacto -->
+    <section class="mb-5">
+        <div class="card border-0 shadow">
+            <div class="card-body p-4">
+                <h4 class="fw-bold text-primary mb-4">
+                    <i class="fas fa-comments me-2"></i>Canales de Atención
+                </h4>
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="https://wa.me/5215512345678" target="_blank" class="text-decoration-none">
+                            <div class="channel-card p-4 rounded shadow-sm">
+                                <i class="fab fa-whatsapp fa-3x text-success mb-3"></i>
+                                <h5>WhatsApp Business</h5>
+                                <p class="text-muted small">Atención directa y rápida</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="https://facebook.com" target="_blank" class="text-decoration-none">
+                            <div class="channel-card p-4 rounded shadow-sm">
+                                <i class="fab fa-facebook fa-3x text-primary mb-3"></i>
+                                <h5>Facebook</h5>
+                                <p class="text-muted small">Síguenos para ofertas</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="channel-card p-4 rounded shadow-sm">
+                            <i class="fas fa-globe fa-3x text-info mb-3"></i>
+                            <h5>Página Web</h5>
+                            <p class="text-muted small">Solicitudes 24/7</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="channel-card p-4 rounded shadow-sm">
+                            <i class="fas fa-building fa-3x text-warning mb-3"></i>
+                            <h5>Oficina</h5>
+                            <p class="text-muted small">Atención personalizada</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Mis Solicitudes -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary">
+                <i class="fas fa-clipboard-list me-2"></i>Mis Solicitudes
+            </h2>
+            <div>
+                <span class="badge bg-info fs-6 p-2 me-2">{{ solicitudes|length }} solicitudes</span>
+                <span class="badge bg-light text-primary fs-6 p-2">Relación Confiable y Personalizada</span>
+            </div>
+        </div>
+        
+        <div class="card shadow border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-primary">
+                            <tr>
+                                <th class="py-3 px-4">
+                                    <i class="fas fa-cogs me-2"></i>Servicio
+                                </th>
+                                <th class="py-3 px-4">
+                                    <i class="fas fa-info-circle me-2"></i>Estado
+                                </th>
+                                <th class="py-3 px-4">
+                                    <i class="fas fa-user-hard-hat me-2"></i>Técnico Asignado
+                                </th>
+                                <th class="py-3 px-4">
+                                    <i class="fas fa-calendar-alt me-2"></i>Fecha
+                                </th>
+                                <th class="py-3 px-4">
+                                    <i class="fas fa-comment-dots me-2"></i>Seguimiento
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in solicitudes %}
+                            <tr class="align-middle">
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="service-icon-small me-3">
+                                            {% if "industrial" in s.service.title.lower() %}
+                                            <i class="fas fa-industry fa-lg text-primary"></i>
+                                            {% elif "residencial" in s.service.title.lower() %}
+                                            <i class="fas fa-home fa-lg text-success"></i>
+                                            {% elif "mantenimiento" in s.service.title.lower() %}
+                                            <i class="fas fa-tools fa-lg text-warning"></i>
+                                            {% elif "emergencia" in s.service.title.lower() %}
+                                            <i class="fas fa-exclamation-triangle fa-lg text-danger"></i>
+                                            {% else %}
+                                            <i class="fas fa-plug fa-lg text-info"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ s.service.title }}</strong>
+                                            <br>
+                                            <small class="text-muted">ID: #{{ s.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if s.status == 'pendiente' %}
+                                    <span class="badge status-badge bg-warning text-dark p-2 px-3 rounded-pill">
+                                        <i class="fas fa-clock me-1"></i>Pendiente
+                                    </span>
+                                    {% elif s.status == 'en_progreso' %}
+                                    <span class="badge status-badge bg-primary p-2 px-3 rounded-pill">
+                                        <i class="fas fa-spinner fa-spin me-1"></i>En Progreso
+                                    </span>
+                                    {% elif s.status == 'completado' %}
+                                    <span class="badge status-badge bg-success p-2 px-3 rounded-pill">
+                                        <i class="fas fa-check-circle me-1"></i>Completado
+                                    </span>
+                                    {% else %}
+                                    <span class="badge status-badge bg-secondary p-2 px-3 rounded-pill">
+                                        {{ s.status }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if s.empleado %}
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-user-hard-hat"></i>
+                                        </div>
+                                        <div>
+                                            <strong>{{ s.empleado.username }}</strong>
+                                            <br>
+                                            <small class="text-muted">Técnico certificado</small>
+                                            <br>
+                                            <small class="text-success">
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star"></i>
+                                                <i class="fas fa-star-half-alt"></i>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted">
+                                        <i class="fas fa-user-clock me-1"></i>Por asignar
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-3">
+                                    {{ s.fecha_creacion.strftime('%d/%m/%Y') if s.fecha_creacion else 'N/A' }}
+                                    <br>
+                                    <small class="text-muted">{{ s.fecha_creacion.strftime('%H:%M') if s.fecha_creacion else '' }}</small>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if s.status == 'pendiente' %}
+                                    <button class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-phone me-1"></i>Contactar
+                                    </button>
+                                    {% elif s.status == 'en_progreso' %}
+                                    <button class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-map-marker-alt me-1"></i>Seguir
+                                    </button>
+                                    {% elif s.status == 'completado' %}
+                                    <button class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-star me-1"></i>Calificar
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-info-circle me-1"></i>Detalles
+                                    </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                                        <h4 class="text-muted">No hay solicitudes</h4>
+                                        <p class="text-muted">¡Solicita tu primer servicio eléctrico!</p>
+                                        <p class="text-muted small">Recuerda: <strong>Comodidad, Rapidez y Confianza</strong> garantizadas</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Paginador mejorado -->
+        {% if solicitudes|length > 5 %}
+        <nav aria-label="Paginación de solicitudes" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{% if page > 1 %}?page={{ page-1 }}{% else %}#{% endif %}">
+                        <i class="fas fa-chevron-left"></i> Anterior
+                    </a>
+                </li>
+                {% for p in range(1, total_pages+1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{% if page < total_pages %}?page={{ page+1 }}{% else %}#{% endif %}">
+                        Siguiente <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+            <p class="text-center text-muted mt-2">
+                Mostrando {{ solicitudes|length }} de {{ total_items }} solicitudes (Página {{ page }} de {{ total_pages }})
+            </p>
+        </nav>
+        {% endif %}
+    </section>
+
+    <!-- Sección de Aliados Estratégicos -->
+    <section class="mb-5">
+        <h3 class="fw-bold text-primary mb-4">
+            <i class="fas fa-handshake me-2"></i>Respaldado por Aliados Estratégicos
+        </h3>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-user-cog fa-3x text-primary mb-3"></i>
+                        <h5>Técnicos Certificados</h5>
+                        <p class="text-muted">Profesionales adscritos que garantizan servicios de calidad</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-server fa-3x text-success mb-3"></i>
+                        <h5>Proveedores Tecnológicos</h5>
+                        <p class="text-muted">Infraestructura confiable para operación continua</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="fas fa-boxes fa-3x text-warning mb-3"></i>
+                        <h5>Proveedores de Materiales</h5>
+                        <p class="text-muted">Insumos de calidad garantizada para cada servicio</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<style>
+    /* Estilos personalizados para Electro Services */
+    .panel-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    }
+    
+    .segment-option {
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        border: 2px solid #dee2e6;
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .segment-option:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+    
+    .btn-check:checked + .segment-option {
+        border-width: 3px;
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    
+    #emprendedor.btn-check:checked + .segment-option {
+        border-color: #198754;
+        background-color: rgba(25, 135, 84, 0.05);
+    }
+    
+    #pequena_empresa.btn-check:checked + .segment-option {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    
+    #mediana_empresa.btn-check:checked + .segment-option {
+        border-color: #0dcaf0;
+        background-color: rgba(13, 202, 240, 0.05);
+    }
+    
+    #independiente.btn-check:checked + .segment-option {
+        border-color: #6c757d;
+        background-color: rgba(108, 117, 125, 0.05);
+    }
+    
+    .priority-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    .service-card {
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(13, 110, 253, 0.2) !important;
+        border-color: #0d6efd;
+    }
+    
+    .icon-wrapper {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .service-card:hover .icon-wrapper {
+        transform: scale(1.1);
+    }
+    
+    .bg-primary-gradient {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    }
+    
+    .bg-success-gradient {
+        background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    }
+    
+    .bg-warning-gradient {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+    
+    .bg-danger-gradient {
+        background: linear-gradient(135deg, #dc3545 0%, #bb2d3b 100%);
+    }
+    
+    .bg-info-gradient {
+        background: linear-gradient(135deg, #0dcaf0 0%, #0ba6ca 100%);
+    }
+    
+    .status-badge {
+        font-weight: 500;
+        min-width: 120px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .value-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(13, 110, 253, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .channel-card {
+        transition: all 0.3s ease;
+        background: white;
+        border: 1px solid #dee2e6;
+    }
+    
+    .channel-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: #0d6efd;
+    }
+    
+    .price-estimate {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        padding: 10px;
+        border-radius: 10px;
+        margin: 15px 0;
+    }
+    
+    .segment-badges .badge {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+        cursor: pointer;
+    }
+    
+    .table-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+        color: white;
+    }
+    
+    .hover-lift {
+        transition: transform 0.2s ease-in-out;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-5px);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+        background: linear-gradient(135deg, #0b5ed7 0%, #0a58ca 100%);
+    }
+    
+    .user-info {
+        transition: all 0.3s ease;
+    }
+    
+    .user-info:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    }
+    
+    @media (max-width: 768px) {
+        .panel-header {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .user-info {
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        .segment-badges {
+            margin-top: 1rem;
+        }
+        
+        .channel-card {
+            margin-bottom: 1rem;
+        }
+        
+        .segment-option {
+            height: 120px;
+            margin-bottom: 10px;
+        }
+    }
+</style>
+
+<!-- Font Awesome para iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
 {% endblock %}

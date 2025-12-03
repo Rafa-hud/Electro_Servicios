@@ -1,33 +1,716 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Panel de Empleado</h2>
+<!-- Dashboard del Técnico Certificado -->
+<div class="employee-dashboard">
+    <!-- Header del Técnico -->
+    <div class="employee-header bg-primary-gradient py-4 mb-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-6 fw-bold text-white mb-2">
+                        <i class="fas fa-user-hard-hat me-2"></i>Panel del Técnico Certificado
+                    </h1>
+                    <p class="lead text-white mb-0">Bienvenido, <strong>{{ current_user.username }}</strong></p>
+                    <p class="text-white-50 mb-0">Aliado estratégico de Electro Services</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="employee-status-card bg-white rounded p-3 shadow">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-lg bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="fas fa-user-hard-hat fa-2x"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-0 text-primary">{{ solicitudes|length }}</h4>
+                                <p class="mb-0 text-muted">Servicios Asignados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<h3>Solicitudes asignadas</h3>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Cliente</th>
-            <th>Servicio</th>
-            <th>Estado</th>
-        </tr>
-    </thead>
-    <tbody>
+    <div class="container">
+        <!-- Sección: Mi Perfil de Aliado Estratégico -->
+        <section class="mb-5">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center">
+                            <div class="profile-avatar mb-3">
+                                <div class="avatar-xl bg-primary-gradient text-white rounded-circle d-flex align-items-center justify-content-center mx-auto">
+                                    <i class="fas fa-user-hard-hat fa-3x"></i>
+                                </div>
+                                <div class="mt-3">
+                                    <span class="badge bg-success">Certificado</span>
+                                    <span class="badge bg-primary">Activo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <h3 class="fw-bold text-primary mb-3">Mi Perfil Profesional</h3>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="profile-icon me-3">
+                                            <i class="fas fa-id-badge text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">Nombre</small>
+                                            <p class="mb-0 fw-bold">{{ current_user.username }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="profile-icon me-3">
+                                            <i class="fas fa-envelope text-success"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">Email</small>
+                                            <p class="mb-0 fw-bold">{{ current_user.email }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="profile-icon me-3">
+                                            <i class="fas fa-star text-warning"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">Calificación</small>
+                                            <p class="mb-0 fw-bold">
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star text-warning"></i>
+                                                <i class="fas fa-star-half-alt text-warning"></i>
+                                                <span class="text-muted ms-2">(4.5/5)</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="profile-icon me-3">
+                                            <i class="fas fa-briefcase text-info"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted">Servicios Completados</small>
+                                            <p class="mb-0 fw-bold">
+                                                {% set completados = solicitudes|selectattr('status', 'equalto', 'completado')|list|length %}
+                                                {{ completados }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Aliado Estratégico:</strong> Como técnico certificado, eres fundamental para garantizar servicios profesionales y de calidad a nuestros clientes.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Mis Herramientas de Comunicación -->
+        <section class="mb-5">
+            <h3 class="fw-bold text-primary mb-4">
+                <i class="fas fa-comments me-2"></i>Canales de Comunicación con Clientes
+            </h3>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card channel-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="channel-icon mb-3">
+                                <i class="fab fa-whatsapp fa-3x text-success"></i>
+                            </div>
+                            <h5 class="fw-bold">WhatsApp Business</h5>
+                            <p class="text-muted small">Comunicación directa y rápida con clientes</p>
+                            <div class="mt-3">
+                                <a href="https://wa.me/5215512345678" target="_blank" class="btn btn-outline-success btn-sm">
+                                    <i class="fab fa-whatsapp me-1"></i>Abrir WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card channel-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="channel-icon mb-3">
+                                <i class="fas fa-envelope fa-3x text-primary"></i>
+                            </div>
+                            <h5 class="fw-bold">Correo Electrónico</h5>
+                            <p class="text-muted small">Comunicación formal y documentada</p>
+                            <div class="mt-3">
+                                <a href="mailto:{{ current_user.email }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-envelope me-1"></i>Redactar Correo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card channel-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4 text-center">
+                            <div class="channel-icon mb-3">
+                                <i class="fas fa-phone-alt fa-3x text-warning"></i>
+                            </div>
+                            <h5 class="fw-bold">Llamada Directa</h5>
+                            <p class="text-muted small">Atención personalizada inmediata</p>
+                            <div class="mt-3">
+                                <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#callModal">
+                                    <i class="fas fa-phone me-1"></i>Ver Contactos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección: Mis Servicios Asignados -->
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-primary">
+                    <i class="fas fa-clipboard-list me-2"></i>Servicios Asignados a Mí
+                </h3>
+                <div class="service-stats">
+                    <span class="badge bg-warning me-2">
+                        Pendientes: {{ solicitudes|selectattr('status', 'equalto', 'pendiente')|list|length }}
+                    </span>
+                    <span class="badge bg-primary me-2">
+                        En Progreso: {{ solicitudes|selectattr('status', 'equalto', 'en_progreso')|list|length }}
+                    </span>
+                    <span class="badge bg-success">
+                        Completados: {{ solicitudes|selectattr('status', 'equalto', 'completado')|list|length }}
+                    </span>
+                </div>
+            </div>
+            
+            {% if solicitudes %}
+            <div class="row">
+                {% for s in solicitudes %}
+                <div class="col-md-6 mb-4">
+                    <div class="card service-assigned-card border-0 shadow-lg h-100">
+                        <div class="card-header bg-light border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge 
+                                        {% if s.status == 'pendiente' %}bg-warning
+                                        {% elif s.status == 'en_progreso' %}bg-primary
+                                        {% elif s.status == 'completado' %}bg-success
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ s.status | replace('_', ' ') | title }}
+                                    </span>
+                                    <span class="badge bg-info ms-2">ID: #{{ s.id }}</span>
+                                </div>
+                                <div class="service-icon-header">
+                                    {% if "industrial" in s.service.title.lower() %}
+                                    <i class="fas fa-industry text-primary"></i>
+                                    {% elif "residencial" in s.service.title.lower() %}
+                                    <i class="fas fa-home text-success"></i>
+                                    {% elif "mantenimiento" in s.service.title.lower() %}
+                                    <i class="fas fa-tools text-warning"></i>
+                                    {% elif "emergencia" in s.service.title.lower() %}
+                                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                                    {% else %}
+                                    <i class="fas fa-plug text-info"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3">{{ s.service.title }}</h5>
+                            
+                            <!-- Información del Cliente -->
+                            <div class="client-info mb-4">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="client-avatar me-3">
+                                        <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">{{ s.cliente.username }}</h6>
+                                        <small class="text-muted">
+                                            {% if s.cliente.tipo %}
+                                            Cliente {{ s.cliente.tipo|replace('_', ' ')|title }}
+                                            {% else %}
+                                            Cliente
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Email</small>
+                                        <small class="fw-bold">{{ s.cliente.email }}</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted d-block">Fecha Solicitud</small>
+                                        <small class="fw-bold">
+                                            {{ s.fecha_creacion.strftime('%d/%m/%Y') if s.fecha_creacion else 'N/A' }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Control de Estado -->
+                            <div class="status-control mb-4">
+                                <h6 class="fw-bold mb-3">Actualizar Estado del Servicio</h6>
+                                <form method="POST" action="{{ url_for('main.cambiar_estado', solicitud_id=s.id) }}" 
+                                      class="status-form" data-service-id="{{ s.id }}">
+                                    <div class="row g-2">
+                                        <div class="col-8">
+                                            <select name="status" class="form-select status-select">
+                                                <option value="pendiente" {% if s.status=='pendiente' %}selected{% endif %}>
+                                                    <i class="fas fa-clock me-2"></i>Pendiente
+                                                </option>
+                                                <option value="en_progreso" {% if s.status=='en_progreso' %}selected{% endif %}>
+                                                    <i class="fas fa-spinner me-2"></i>En Progreso
+                                                </option>
+                                                <option value="completado" {% if s.status=='completado' %}selected{% endif %}>
+                                                    <i class="fas fa-check-circle me-2"></i>Completado
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fas fa-sync-alt me-1"></i>Actualizar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                                
+                                <!-- Indicadores de Progreso -->
+                                <div class="progress mt-3" style="height: 6px;">
+                                    {% if s.status == 'pendiente' %}
+                                    <div class="progress-bar bg-warning" style="width: 33%"></div>
+                                    {% elif s.status == 'en_progreso' %}
+                                    <div class="progress-bar bg-primary" style="width: 66%"></div>
+                                    {% elif s.status == 'completado' %}
+                                    <div class="progress-bar bg-success" style="width: 100%"></div>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <small class="text-muted">Pendiente</small>
+                                    <small class="text-muted">En Progreso</small>
+                                    <small class="text-muted">Completado</small>
+                                </div>
+                            </div>
+                            
+                            <!-- Acciones Rápidas -->
+                            <div class="quick-actions">
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <a href="tel:+5215512345678" class="btn btn-outline-success btn-sm w-100">
+                                            <i class="fas fa-phone"></i>
+                                        </a>
+                                    </div>
+                                    <div class="col-4">
+                                        <a href="https://wa.me/5215512345678?text=Hola {{ s.cliente.username }}, soy tu técnico asignado para el servicio #{{ s.id }}" 
+                                           target="_blank" class="btn btn-outline-success btn-sm w-100">
+                                            <i class="fab fa-whatsapp"></i>
+                                        </a>
+                                    </div>
+                                    <div class="col-4">
+                                        <button class="btn btn-outline-primary btn-sm w-100" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#detailsModal{{ s.id }}">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                {% if s.status == 'pendiente' %}Esperando inicio
+                                {% elif s.status == 'en_progreso' %}En proceso de atención
+                                {% elif s.status == 'completado' %}Servicio finalizado
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="card border-0 shadow">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No hay servicios asignados</h4>
+                    <p class="text-muted">Actualmente no tienes servicios asignados. Se te notificará cuando recibas una nueva asignación.</p>
+                    <div class="mt-3">
+                        <div class="alert alert-info d-inline-block">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Como técnico certificado, eres parte fundamental de nuestros aliados estratégicos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Sección: Recursos y Materiales -->
+        <section class="mb-5">
+            <h3 class="fw-bold text-primary mb-4">
+                <i class="fas fa-toolbox me-2"></i>Recursos para Técnicos Certificados
+            </h3>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card resource-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="resource-icon me-3">
+                                    <i class="fas fa-file-contract fa-2x text-primary"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">Procedimientos</h5>
+                                    <p class="text-muted small mb-0">Protocolos de seguridad y calidad</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-download me-1"></i>Descargar Manual
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card resource-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="resource-icon me-3">
+                                    <i class="fas fa-clipboard-check fa-2x text-success"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">Lista de Verificación</h5>
+                                    <p class="text-muted small mb-0">Checklist para cada tipo de servicio</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-list me-1"></i>Ver Checklist
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card resource-card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="resource-icon me-3">
+                                    <i class="fas fa-shield-alt fa-2x text-warning"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">Normas de Seguridad</h5>
+                                    <p class="text-muted small mb-0">Normativas NOM y seguridad eléctrica</p>
+                                </div>
+                            </div>
+                            <a href="#" class="btn btn-outline-warning btn-sm">
+                                <i class="fas fa-book me-1"></i>Consultar Normas
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal para detalles del servicio -->
         {% for s in solicitudes %}
-        <tr>
-            <td>{{ s.cliente.username }}</td>
-            <td>{{ s.service.title }}</td>
-            <td>
-                <form method="POST" action="{{ url_for('main.cambiar_estado', solicitud_id=s.id) }}">
-                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
-                        <option value="pendiente" {% if s.status=='pendiente' %}selected{% endif %}>Pendiente</option>
-                        <option value="en_progreso" {% if s.status=='en_progreso' %}selected{% endif %}>En progreso</option>
-                        <option value="completado" {% if s.status=='completado' %}selected{% endif %}>Completado</option>
-                    </select>
-                </form>
-            </td>
-        </tr>
+        <div class="modal fade" id="detailsModal{{ s.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Detalles del Servicio #{{ s.id }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold">Información del Servicio</h6>
+                                <p><strong>Tipo:</strong> {{ s.service.title }}</p>
+                                <p><strong>Estado:</strong> {{ s.status | replace('_', ' ') | title }}</p>
+                                <p><strong>Fecha de Solicitud:</strong> {{ s.fecha_creacion.strftime('%d/%m/%Y %H:%M') if s.fecha_creacion else 'N/A' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold">Información del Cliente</h6>
+                                <p><strong>Nombre:</strong> {{ s.cliente.username }}</p>
+                                <p><strong>Email:</strong> {{ s.cliente.email }}</p>
+                                <p><strong>Tipo de Cliente:</strong> {{ s.cliente.tipo|replace('_', ' ')|title if s.cliente.tipo else 'No especificado' }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <h6 class="fw-bold">Acciones Recomendadas</h6>
+                            <div class="list-group">
+                                <a href="tel:+5215512345678" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-phone me-2"></i>Llamar al cliente para confirmar cita
+                                </a>
+                                <a href="https://wa.me/5215512345678" target="_blank" class="list-group-item list-group-item-action">
+                                    <i class="fab fa-whatsapp me-2"></i>Enviar mensaje por WhatsApp
+                                </a>
+                                <a href="mailto:{{ s.cliente.email }}" class="list-group-item list-group-item-action">
+                                    <i class="fas fa-envelope me-2"></i>Enviar correo de confirmación
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="button" class="btn btn-primary" onclick="printDetails({{ s.id }})">
+                            <i class="fas fa-print me-1"></i>Imprimir Detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
         {% endfor %}
-    </tbody>
-</table>
+
+        <!-- Modal para contactos -->
+        <div class="modal fade" id="callModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Contactos de Soporte</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Soporte Técnico</h6>
+                                        <small class="text-muted">Proveedores tecnológicos</small>
+                                    </div>
+                                    <a href="tel:+5215512345678" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-phone"></i> Llamar
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Proveedores de Materiales</h6>
+                                        <small class="text-muted">Insumos de calidad garantizada</small>
+                                    </div>
+                                    <a href="tel:+5215512345679" class="btn btn-outline-success btn-sm">
+                                        <i class="fas fa-phone"></i> Llamar
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Administración</h6>
+                                        <small class="text-muted">Coordinación y logística</small>
+                                    </div>
+                                    <a href="tel:+5215512345680" class="btn btn-outline-info btn-sm">
+                                        <i class="fas fa-phone"></i> Llamar
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .employee-dashboard {
+        background-color: #f8f9fa;
+        min-height: 100vh;
+    }
+    
+    .employee-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .employee-status-card {
+        transition: transform 0.3s ease;
+    }
+    
+    .employee-status-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    
+    .avatar-lg {
+        width: 70px;
+        height: 70px;
+    }
+    
+    .avatar-xl {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .profile-icon {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .channel-card {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .channel-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: #0d6efd;
+    }
+    
+    .channel-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 50%;
+    }
+    
+    .service-assigned-card {
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .service-assigned-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        border-color: #0d6efd;
+    }
+    
+    .service-icon-header {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    
+    .client-avatar {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .status-form {
+        transition: all 0.3s ease;
+    }
+    
+    .status-form:hover {
+        transform: scale(1.02);
+    }
+    
+    .status-select option {
+        padding: 10px;
+    }
+    
+    .resource-card {
+        transition: all 0.3s ease;
+        border-left: 4px solid #0d6efd;
+    }
+    
+    .resource-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .resource-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(13, 110, 253, 0.1);
+        border-radius: 10px;
+    }
+    
+    .service-stats .badge {
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    .quick-actions .btn {
+        padding: 8px 5px;
+    }
+    
+    .bg-primary-gradient {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    }
+    
+    @media (max-width: 768px) {
+        .employee-header {
+            text-align: center;
+        }
+        
+        .employee-status-card {
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        .service-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 1rem;
+        }
+        
+        .channel-card, .resource-card {
+            margin-bottom: 1rem;
+        }
+    }
+</style>
+
+<!-- Bootstrap JS for modals -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Font Awesome para iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+    function printDetails(serviceId) {
+        // Función para imprimir detalles del servicio
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Detalles del Servicio #${serviceId}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        h1 { color: #0d6efd; }
+                        .info { margin-bottom: 15px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Electro Services - Detalles del Servicio</h1>
+                    <p>Fecha de impresión: ${new Date().toLocaleDateString()}</p>
+                    <p>ID del servicio: #${serviceId}</p>
+                    <p>Técnico asignado: {{ current_user.username }}</p>
+                    <button onclick="window.print()">Imprimir</button>
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+</script>
+
 {% endblock %}
